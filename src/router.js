@@ -1,0 +1,45 @@
+import {createRouter, createWebHistory} from 'vue-router';
+import coachesList from "@/pages/coaches/CoachesList.vue";
+import coachesDetails from "@/pages/coaches/CoachesDetails.vue";
+import contactCoach from "@/pages/requests/ContactCoach.vue";
+import CoachesRegistration from "@/pages/coaches/CoachesRegistration.vue";
+import requestReceived from "@/pages/requests/RequestReceived.vue";
+import NotFound from "@/pages/NotFound.vue";
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: '/',
+      redirect: '/coaches',
+    },
+    {
+      path: '/coaches',
+      component: coachesList,
+    },
+    {
+      path: '/coaches/:id',
+      component: coachesDetails,
+      children: [
+        {
+          path: 'contact',
+          component: contactCoach,
+        },
+      ],
+    },
+    {
+      path: '/register',
+      component: CoachesRegistration,
+    },
+    {
+      path: '/requests',
+      component: requestReceived,
+    },
+    {
+      path: '/:notFound(.*)*',
+      component: NotFound,
+    },
+  ],
+});
+
+export default router;
