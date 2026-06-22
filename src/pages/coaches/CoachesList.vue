@@ -3,13 +3,15 @@ import CoachItem from "@/components/coaches/CoachItem.vue";
 import BaseCard from "@/components/ui/BaseCard.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import CoachFilter from "@/components/coaches/CoachFilter.vue";
+import BaseSpinner from "@/components/ui/BaseSpinner.vue";
 
 export default {
   name: "CoachesList",
-  components: {CoachFilter, BaseButton, BaseCard, CoachItem},
+  components: {BaseSpinner, CoachFilter, BaseButton, BaseCard, CoachItem},
 
   data() {
     return {
+      isLoading: false,
       activeFilters: {
         frontend: true,
         backend: true,
@@ -23,29 +25,25 @@ export default {
     },
     filteredCoaches() {
       const coaches = this.$store.getters['coaches/coaches'];
-      return coaches.filter(coach => {
-        if (this.activeFilters.frontend && coach.areas.includes('frontend')) {
-          return true
-        }
-        if (this.activeFilters.backend && coach.areas.includes('backend')) {
-          return true
-        }
-        if (this.activeFilters.career && coach.areas.includes('career')) {
-          return true
-        }
-        return false
-      });
+
+      return coaches.filter(coach =>
+          (this.activeFilters.frontend && coach.areas.includes('frontend')) ||
+          (this.activeFilters.backend && coach.areas.includes('backend')) ||
+          (this.activeFilters.career && coach.areas.includes('career'))
+      );
     },
     hasCoaches() {
-      return this.$store.getters['coaches/hasCoaches'];
+      return !this.isLoading && this.filteredCoaches.length > 0;
     }
   },
   methods: {
     filterCoaches(filters) {
       this.activeFilters = filters;
     },
-    loadCoaches() {
-      this.$store.dispatch('coaches/loadCoaches');
+    async loadCoaches() {
+      this.isLoading = true;
+      await this.$store.dispatch('coaches/loadCoaches');
+      this.isLoading = false;
     }
   },
   created() {
@@ -72,14 +70,19 @@ export default {
 
         <base-button
             link
-            v-if="!isCoach"
+            v-if="!isCoach && !isLoading "
             mode="outline"
             to="/register">
           Register as Coach
         </base-button>
       </div>
 
-      <ul v-if="hasCoaches">
+
+      <div v-if="isLoading">
+        <base-spinner/>
+      </div>
+
+      <ul v-else-if="hasCoaches">
         <coach-item
             v-for="coach in filteredCoaches"
             :key="coach.id"
