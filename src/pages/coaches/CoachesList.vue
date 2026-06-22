@@ -3,15 +3,17 @@ import CoachItem from "@/components/coaches/CoachItem.vue";
 import BaseCard from "@/components/ui/BaseCard.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import CoachFilter from "@/components/coaches/CoachFilter.vue";
+import BaseDialog from "@/components/ui/BaseDialog.vue";
 import BaseSpinner from "@/components/ui/BaseSpinner.vue";
 
 export default {
   name: "CoachesList",
-  components: {BaseSpinner, CoachFilter, BaseButton, BaseCard, CoachItem},
+  components: {BaseSpinner, BaseDialog, CoachFilter, BaseButton, BaseCard, CoachItem},
 
   data() {
     return {
       isLoading: false,
+      error: null,
       activeFilters: {
         frontend: true,
         backend: true,
@@ -41,9 +43,17 @@ export default {
       this.activeFilters = filters;
     },
     async loadCoaches() {
+      this.error = null;
       this.isLoading = true;
-      await this.$store.dispatch('coaches/loadCoaches');
-      this.isLoading = false;
+
+      try {
+        await this.$store.dispatch('coaches/loadCoaches');
+      } catch (error) {
+        console.error(error);
+        this.error = error.message || 'Something went wrong!';
+      } finally {
+        this.isLoading = false;
+      }
     }
   },
   created() {
@@ -54,6 +64,13 @@ export default {
 </script>
 
 <template>
+  <Base-dialog :show="!!error" title="An error occurred!" @close="error = null">
+
+    <p>{{ error }}</p>
+
+  </Base-dialog>
+
+
   <section>
     <coach-filter @change-filter="filterCoaches"/>
   </section>

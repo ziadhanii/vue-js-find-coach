@@ -35,7 +35,10 @@ export default {
     if (!response.ok) {
       throw new Error(responseDate.message || 'Failed to fetch!');
     }
+
     const coaches = [];
+
+
     for (const key in responseDate) {
       const coach = {
         firstName: responseDate[key].firstName,
