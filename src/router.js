@@ -20,6 +20,7 @@ const router = createRouter({
     {
       path: '/coaches/:id',
       component: coachesDetails,
+      props: true,
       children: [
         {
           path: 'contact',
