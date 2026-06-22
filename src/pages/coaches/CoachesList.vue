@@ -42,12 +42,14 @@ export default {
     filterCoaches(filters) {
       this.activeFilters = filters;
     },
-    async loadCoaches() {
+    async loadCoaches(refresh = false) {
       this.error = null;
       this.isLoading = true;
 
       try {
-        await this.$store.dispatch('coaches/loadCoaches');
+        await this.$store.dispatch('coaches/loadCoaches', {
+          forceRefresh: refresh,
+        });
       } catch (error) {
         console.error(error);
         this.error = error.message || 'Something went wrong!';
@@ -64,58 +66,60 @@ export default {
 </script>
 
 <template>
-  <Base-dialog :show="!!error" title="An error occurred!" @close="error = null">
+  <div>
+    <Base-dialog :show="!!error" title="An error occurred!" @close="error = null">
 
-    <p>{{ error }}</p>
+      <p>{{ error }}</p>
 
-  </Base-dialog>
-
-
-  <section>
-    <coach-filter @change-filter="filterCoaches"/>
-  </section>
+    </Base-dialog>
 
 
-  <section>
-
-    <base-card>
-      <div class="controls">
-
-        <base-button mode="outline" @click="loadCoaches">
-          Refresh
-        </base-button>
-
-        <base-button
-            link
-            v-if="!isCoach && !isLoading "
-            mode="outline"
-            to="/register">
-          Register as Coach
-        </base-button>
-      </div>
+    <section>
+      <coach-filter @change-filter="filterCoaches"/>
+    </section>
 
 
-      <div v-if="isLoading">
-        <base-spinner/>
-      </div>
+    <section>
 
-      <ul v-else-if="hasCoaches">
-        <coach-item
-            v-for="coach in filteredCoaches"
-            :key="coach.id"
-            :id="coach.id"
-            :rate="coach.hourlyRate"
-            :areas="coach.areas"
-            :last-name="coach.lastName"
-            :first-name="coach.firstName"/>
-      </ul>
+      <base-card>
+        <div class="controls">
 
-      <h3 v-else>
-        No coaches found
-      </h3>
-    </base-card>
+          <base-button mode="outline" @click="loadCoaches(true)">
+            Refresh
+          </base-button>
 
-  </section>
+          <base-button
+              link
+              v-if="!isCoach && !isLoading "
+              mode="outline"
+              to="/register">
+            Register as Coach
+          </base-button>
+        </div>
+
+
+        <div v-if="isLoading">
+          <base-spinner/>
+        </div>
+
+        <ul v-else-if="hasCoaches">
+          <coach-item
+              v-for="coach in filteredCoaches"
+              :key="coach.id"
+              :id="coach.id"
+              :rate="coach.hourlyRate"
+              :areas="coach.areas"
+              :last-name="coach.lastName"
+              :first-name="coach.firstName"/>
+        </ul>
+
+        <h3 v-else>
+          No coaches found
+        </h3>
+      </base-card>
+
+    </section>
+  </div>
 </template>
 
 <style scoped>

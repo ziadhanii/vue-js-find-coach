@@ -77,3 +77,9 @@ li {
   margin: 0 0.5rem;
 }
 </style>
+
+<script>
+export default {
+  name: 'TheHeader'
+}
+</script>

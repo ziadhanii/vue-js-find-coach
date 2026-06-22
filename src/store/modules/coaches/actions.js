@@ -1,3 +1,6 @@
+const BASE_URL =
+  'https://vue-js-find-coach-default-rtdb.europe-west1.firebasedatabase.app';
+
 export default {
   async registerCoach(context, data) {
     const userId = context.rootGetters.userId;
@@ -7,51 +10,68 @@ export default {
       lastName: data.last,
       areas: data.areas,
       description: data.desc,
-      hourlyRate: data.rate
+      hourlyRate: data.rate,
+    };
+
+    try {
+      const response = await fetch(
+        `${BASE_URL}/coaches/${userId}.json`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(coachData),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to register coach.');
+      }
+
+      context.commit('registerCoach', {
+        ...coachData,
+        id: userId,
+      });
+    } catch (error) {
+      throw new Error(error.message || 'Something went wrong.');
     }
-
-    const response = await fetch(`https://vue-js-find-coach-default-rtdb.europe-west1.firebasedatabase.app/coaches/${userId}.json`, {
-      method: 'PUT',
-      body: JSON.stringify(coachData),
-    });
-
-    // const responseData = await response.json();
-
-    if (!response.ok) {
-      // error
-    }
-
-
-    context.commit('registerCoach', {
-      ...coachData,
-      id: userId,
-    });
   },
-  async loadCoaches(context) {
-    const response = await fetch(`https://vue-js-find-coach-default-rtdb.europe-west1.firebasedatabase.app/coaches.json`);
 
-    const responseDate = await response.json();
+  async loadCoaches(context, payload) {
+    try {
 
-    if (!response.ok) {
-      throw new Error(responseDate.message || 'Failed to fetch!');
+      if (!payload.forceRefresh &&!context.getters.shouldUpdate) {
+        return;
+      }
+
+      const response = await fetch(
+        `${BASE_URL}/coaches.json`
+      );
+
+      const responseData = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          responseData?.message || 'Failed to fetch coaches.'
+        );
+      }
+
+      const coaches = Object.entries(responseData || {}).map(
+        ([id, coach]) => ({
+          id,
+          firstName: coach.firstName,
+          lastName: coach.lastName,
+          description: coach.description,
+          hourlyRate: coach.hourlyRate,
+          areas: coach.areas,
+        })
+      );
+
+      context.commit('setCoaches', coaches);
+      context.commit('setFetchTimeStamp');
+    } catch (error) {
+      throw new Error(error.message || 'Failed to load coaches.');
     }
-
-    const coaches = [];
-
-
-    for (const key in responseDate) {
-      const coach = {
-        firstName: responseDate[key].firstName,
-        lastName: responseDate[key].lastName,
-        description: responseDate[key].description,
-        hourlyRate: responseDate[key].hourlyRate,
-        areas: responseDate[key].areas,
-        id: key,
-      };
-      coaches.push(coach);
-    }
-
-    context.commit('setCoaches', coaches);
-
-  }
+  },
 };
