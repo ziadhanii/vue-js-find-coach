@@ -1,10 +1,12 @@
 import {createStore} from 'vuex';
 
-import coachModule from './modules/coaches';
+import coachesModule from './modules/coaches/index.js';
+import requestsModule from './modules/requests/index.js';
 
 export default createStore({
   modules: {
-    coaches: coachModule,
+    coaches: coachesModule,
+    requests: requestsModule
   },
   state() {
     return {
