@@ -18,6 +18,9 @@ export default {
     }
   },
   computed: {
+    isCoach() {
+      return this.$store.getters["coaches/isCoach"];
+    },
     filteredCoaches() {
       const coaches = this.$store.getters['coaches/coaches'];
       return coaches.filter(coach => {
@@ -63,6 +66,7 @@ export default {
 
         <base-button
             link
+            v-if="!isCoach"
             mode="outline"
             to="/register">
           Register as Coach
