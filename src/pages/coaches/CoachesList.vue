@@ -43,7 +43,13 @@ export default {
   methods: {
     filterCoaches(filters) {
       this.activeFilters = filters;
+    },
+    loadCoaches() {
+      this.$store.dispatch('coaches/loadCoaches');
     }
+  },
+  created() {
+    this.loadCoaches();
   }
 
 }
@@ -60,7 +66,7 @@ export default {
     <base-card>
       <div class="controls">
 
-        <base-button>
+        <base-button mode="outline" @click="loadCoaches">
           Refresh
         </base-button>
 
