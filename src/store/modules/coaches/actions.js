@@ -14,8 +14,10 @@ export default {
     };
 
     try {
+      const token = context.rootGetters.token;
+
       const response = await fetch(
-        `${BASE_URL}/coaches/${userId}.json`,
+        `${BASE_URL}/coaches/${userId}.json?auth=` + token,
         {
           method: 'PUT',
           headers: {
@@ -41,7 +43,7 @@ export default {
   async loadCoaches(context, payload) {
     try {
 
-      if (!payload.forceRefresh &&!context.getters.shouldUpdate) {
+      if (!payload.forceRefresh && !context.getters.shouldUpdate) {
         return;
       }
 

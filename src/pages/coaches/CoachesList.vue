@@ -22,6 +22,9 @@ export default {
     }
   },
   computed: {
+    isLoggedIn() {
+      return this.$store.getters.isAuthenticated;
+    },
     isCoach() {
       return this.$store.getters["coaches/isCoach"];
     },
@@ -88,9 +91,13 @@ export default {
             Refresh
           </base-button>
 
+          <base-button link to="/auth" v-if="!isLoggedIn">
+            Login
+          </base-button>
+
           <base-button
               link
-              v-if="!isCoach && !isLoading "
+              v-if="isLoggedIn && !isCoach && !isLoading "
               mode="outline"
               to="/register">
             Register as Coach

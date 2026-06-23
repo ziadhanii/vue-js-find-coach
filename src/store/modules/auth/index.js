@@ -1,15 +1,16 @@
-import mutations from './mutations';
-import getters from './getters';
-import actions from './actions';
+import mutations from './mutations.js';
+import actions from './actions.js';
+import getters from './getters.js';
 
 export default {
-  namespaced: true,
   state() {
     return {
-      userId: 'u1'
-    }
+      userId: null,
+      token: null,
+      tokenExpiration: null
+    };
   },
   mutations: mutations,
-  getters: getters,
-  actions: actions
-}
+  actions: actions,
+  getters: getters
+};
